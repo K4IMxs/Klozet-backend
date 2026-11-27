@@ -15,7 +15,7 @@ from app.core.security import HashBcrypt, HashDeSenha, TokenJWT
 from app.db.database import obter_sessao
 from app.models import Usuario
 from app.repositories import TarefaRepositorio, UsuarioRepositorio
-from app.services import TarefaServico, UsuarioServico
+from app.services import AnalyticsServico, TarefaServico, UsuarioServico
 _esquema_bearer = HTTPBearer(auto_error=False, description="Token recebido no login.")
 def obter_hasher() -> HashDeSenha:
     """Implementação de hash usada pela aplicação."""
@@ -37,6 +37,12 @@ def obter_tarefa_servico(
 ) -> TarefaServico:
     """Serviço de tarefas, com repositório já injetado."""
     return TarefaServico(TarefaRepositorio(sessao))
+
+def obter_analytics_servico(
+        sessao: Session = Depends(obter_sessao),
+) -> AnalyticsServico:
+    """Serviço das análises da página Analytics (o que usa pandas)."""
+    return AnalyticsServico(TarefaRepositorio(sessao))
 
 def obter_usuario_atual(
         credenciais: Annotated[

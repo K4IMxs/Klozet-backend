@@ -37,7 +37,7 @@ async def ciclo_de_vida(_app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="Todo List API",
     description="Backend do Todo List - curso Desenvolvedor Full Stack (SENAC).",
-    version="0.12.0",
+    version="0.13.0",
     lifespan=ciclo_de_vida,
 )
 app.add_middleware(
