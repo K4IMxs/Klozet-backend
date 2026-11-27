@@ -97,7 +97,11 @@ def analytics_tasks(
         int, Query(ge=1, le=90, description="tamanho da janela de 'concluídas por dia'")
     ] = 7,
 ) -> AnalyticsOut:
-    """Taxa de conclusão, concluídas por dia e pendentes por prioridade."""
+    """Taxa de conclusão, concluídas por dia, pendentes por prioridade, tempo
+    médio para concluir, conclusões por dia da semana e percentual no prazo.
+    E: os quatro primeiros números são os mesmos que a página Analytics do 
+    front-end calcula hoje no navegador.
+    """
     return servico.calcular(usuario.id, dias=dias)
 @router.get(
     "/{tarefa_id}",
