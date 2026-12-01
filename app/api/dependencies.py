@@ -10,12 +10,13 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 from app.core.config import obter_configuracao
+from app.core.email import EnviadorDeEmail, EnviadorNoConsole, EnviadorResend
 from app.core.exceptions import NaoAutentiado
 from app.core.security import HashBcrypt, HashDeSenha, TokenJWT
 from app.db.database import obter_sessao
 from app.models import Usuario
-from app.repositories import TarefaRepositorio, UsuarioRepositorio
-from app.services import AnalyticsServico, TarefaServico, UsuarioServico
+from app.repositories import TarefaRepositorio, TokenRedefinicaoRepositorio, UsuarioRepositorio
+from app.services import AnalyticsServico, SenhaServico, TarefaServico, UsuarioServico
 _esquema_bearer = HTTPBearer(auto_error=False, description="Token recebido no login.")
 def obter_hasher() -> HashDeSenha:
     """Implementação de hash usada pela aplicação."""
@@ -33,16 +34,42 @@ def obter_usuario_servico(
     return UsuarioServico(UsuarioRepositorio(sessao), hasher, tokens)
 
 def obter_tarefa_servico(
-        sessao: Session = Depends(obter_sessao)
+    sessao: Session = Depends(obter_sessao)
 ) -> TarefaServico:
     """Serviço de tarefas, com repositório já injetado."""
     return TarefaServico(TarefaRepositorio(sessao))
 
 def obter_analytics_servico(
-        sessao: Session = Depends(obter_sessao),
+        sessao: Session = Depends(obter_sessao)
 ) -> AnalyticsServico:
-    """Serviço das análises da página Analytics (o que usa pandas)."""
+    """Serviço de análises, com repositório já injetado."""
     return AnalyticsServico(TarefaRepositorio(sessao))
+
+def obter_enviador_de_email() -> EnviadorDeEmail:
+    """Resend quando há chave no .env; sem chave, o e-mail aparece no terminal.
+
+    Declarado como dependência: a rota recebe o enviador pronto, sem saber qual é.
+    """
+    config = obter_configuracao()
+    if config.resend_api_key:
+        return EnviadorResend(config.resend_api_key, config.email_remetente)
+    return EnviadorNoConsole()
+
+def obter_senha_servico(
+    sessao: Session = Depends(obter_sessao),
+    hasher: HashDeSenha = Depends(obter_hasher),
+    enviador: EnviadorDeEmail = Depends(obter_enviador_de_email),
+) -> SenhaServico:
+    """Serviço do esqueci minha senha, com os dois repositórios na mesma sessão."""
+    config = obter_configuracao()
+    return SenhaServico(
+        UsuarioRepositorio(sessao),
+        TokenRedefinicaoRepositorio(sessao),
+        hasher,
+        enviador,
+        config.frontend_url,
+        config.redefinicao_expira_minutos,
+    )
 
 def obter_usuario_atual(
         credenciais: Annotated[

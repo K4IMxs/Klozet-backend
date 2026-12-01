@@ -10,12 +10,20 @@ camelCase quanto o nome em Python na entrada.
 from app.schemas.analytics import AnalyticsOut, ConcluidasNoDia
 from app.schemas.base import DataHoraUTC, EsquemaDeEntrada, EsquemaDeSaida
 from app.schemas.tarefa import ResumoOut, TarefaCreate, TarefaOut, TarefaUpdate
-from app.schemas.usuario import SessaoOut, UsuarioCreate, UsuarioLogin, UsuarioOut
+from app.schemas.usuario import (
+    EsqueciSenhaIn,
+    MensagemOut,
+    RedefinirSenhaIn,
+    SessaoOut,
+    UsuarioCreate,
+    UsuarioLogin,
+    UsuarioOut,
+)
 
 __all__ = [
     "AnalyticsOut",
-    "DataHoraUTC",
     "ConcluidasNoDia",
+    "DataHoraUTC",
     "EsquemaDeEntrada",
     "EsquemaDeSaida",
     "ResumoOut",

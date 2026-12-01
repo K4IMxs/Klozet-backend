@@ -7,7 +7,7 @@ python-dotenv==1.2.3
 bcrypt==5.0.0
 PyJWT==2.15.1  # tokens de autenticação.
 pandas==3.0.6
+httpx==0.28.1
 
 # Somente para desenvolvimento
 pytest ==9.1.1
-httpx ==0.28.1
