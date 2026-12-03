@@ -14,6 +14,7 @@ from app.schemas import (
     RedefinirSenhaIn,
     SessaoOut,
     UsuarioCreate,
+    UsuarioAtualizacao,
     UsuarioLogin,
     UsuarioOut,
 )
@@ -31,7 +32,13 @@ def cadastrar_usuario(
     servico: Annotated[UsuarioServico, Depends(obter_usuario_servico)],
 ) -> UsuarioOut:
     """Cadastra um novo usuário com a senha armazenada como hash."""
-    return servico.cadastrar(dados.nome, dados.email, dados.senha)
+    return servico.cadastrar(
+        dados.nome,
+        dados.email,
+        dados.senha,
+        papel=dados.papel,
+        telefone=dados.telefone,
+    )
 
 @router.post(
     "/login",
@@ -59,6 +66,21 @@ def entrar(
 def quem_sou_eu(usuario: UsuarioAtual) -> UsuarioOut:
     """Devolve os dados do usuário dono do token de acesso."""
     return usuario
+
+
+@router.patch(
+    "/me",
+    response_model=UsuarioOut,
+    summary="Atualizar o próprio perfil",
+)
+def atualizar_perfil(
+    dados: UsuarioAtualizacao,
+    usuario: UsuarioAtual,
+    servico: Annotated[UsuarioServico, Depends(obter_usuario_servico)],
+) -> UsuarioOut:
+    """Atualiza os dados de perfil sem permitir a troca de e-mail ou papel."""
+    alteracoes = dados.model_dump(exclude_unset=True)
+    return servico.atualizar_perfil(usuario, alteracoes)
 
 @router.post(
     "/esqueci-senha",

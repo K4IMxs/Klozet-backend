@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from sqlalchemy import Column, DateTime, Integer, String
+from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text
 from sqlalchemy.orm import relationship, validates
 from app.core.datas import agora_utc
 from app.core.exceptions import ValorInvalido
@@ -23,16 +23,37 @@ class Usuario(Base):
     # valor. Quem quiser conferir uma senha usa `senha_confere`.
     _senha_hash = Column("senha_hash", String(255), nullable=False)
     criado_em = Column(DateTime(timezone=True), nullable=False, default=agora_utc)
+    papel = Column(String(20), nullable=False, default="buyer", server_default="buyer")
+    telefone = Column(String(30), nullable=True)
+    cidade = Column(String(120), nullable=True)
+    estado = Column(String(2), nullable=True)
+    endereco = Column(String(240), nullable=True)
+    tamanho_preferido = Column(String(20), nullable=True)
+    foto = Column(Text, nullable=True)
+    sobre = Column(Text, nullable=True)
+    categoria_loja = Column(String(80), nullable=True)
+    instagram = Column(String(120), nullable=True)
+    email_contato = Column(String(180), nullable=True)
+    notificar_pedidos = Column(Boolean, nullable=False, default=True, server_default="true")
+    loja_visivel = Column(Boolean, nullable=False, default=True, server_default="true")
+    participa_campanhas = Column(Boolean, nullable=False, default=True, server_default="true")
     tarefas = relationship(
         "Tarefa",
         back_populates="usuario",
         cascade="all, delete-orphan",
     )
+    produtos = relationship(
+        "Produto",
+        back_populates="vendedor",
+        cascade="all, delete-orphan",
+    )
     
-    def __init__(self, *, nome: str, email: str) -> None:
+    def __init__(self, *, nome: str, email: str, papel: str = "buyer", telefone: str | None = None) -> None:
         """Cria um usuário ainda sem senha definida."""
         self.nome = nome
         self.email = self.normalizar_email(email)
+        self.papel = papel
+        self.telefone = telefone
 
     @staticmethod
     def normalizar_email(email: str) -> str:

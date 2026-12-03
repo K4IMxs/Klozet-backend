@@ -10,6 +10,7 @@ from app.services.tarefa import NAO_INFORMADO, AlteracoesDaTarefa, Resumo, Taref
 from app.services.senha import SenhaServico
 from app.services.usuario import Sessao, UsuarioServico
 from app.services.analytics import AnalyticsServico
+from app.services.marketplace import MarketplaceServico
 
 __all__ = [
     "NAO_INFORMADO",
@@ -19,5 +20,6 @@ __all__ = [
     "SenhaServico",
     "TarefaServico",
     "UsuarioServico",
-    "AnalyticsServico"
+    "AnalyticsServico",
+    "MarketplaceServico",
 ]

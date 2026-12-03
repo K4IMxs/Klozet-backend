@@ -11,12 +11,23 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 from app.core.config import obter_configuracao
 from app.core.email import EnviadorDeEmail, EnviadorNoConsole, EnviadorResend
-from app.core.exceptions import NaoAutentiado
+from app.core.exceptions import AcessoNaoAutorizado, NaoAutentiado
 from app.core.security import HashBcrypt, HashDeSenha, TokenJWT
 from app.db.database import obter_sessao
 from app.models import Usuario
-from app.repositories import TarefaRepositorio, TokenRedefinicaoRepositorio, UsuarioRepositorio
-from app.services import AnalyticsServico, SenhaServico, TarefaServico, UsuarioServico
+from app.repositories import (
+    MarketplaceRepositorio,
+    TarefaRepositorio,
+    TokenRedefinicaoRepositorio,
+    UsuarioRepositorio,
+)
+from app.services import (
+    AnalyticsServico,
+    MarketplaceServico,
+    SenhaServico,
+    TarefaServico,
+    UsuarioServico,
+)
 _esquema_bearer = HTTPBearer(auto_error=False, description="Token recebido no login.")
 def obter_hasher() -> HashDeSenha:
     """Implementação de hash usada pela aplicação."""
@@ -82,3 +93,28 @@ def obter_usuario_atual(
         raise NaoAutentiado()
     return servico.usuario_do_token(credenciais.credentials)
 UsuarioAtual = Annotated[Usuario, Depends(obter_usuario_atual)]
+
+
+def obter_vendedor_atual(usuario: UsuarioAtual) -> Usuario:
+    """Exige uma conta de vendedor."""
+    if usuario.papel != "seller":
+        raise AcessoNaoAutorizado("Esta operação é exclusiva para vendedores.")
+    return usuario
+
+
+def obter_comprador_atual(usuario: UsuarioAtual) -> Usuario:
+    """Exige uma conta de comprador."""
+    if usuario.papel != "buyer":
+        raise AcessoNaoAutorizado("Esta operação é exclusiva para compradores.")
+    return usuario
+
+
+def obter_marketplace_servico(
+    sessao: Session = Depends(obter_sessao),
+) -> MarketplaceServico:
+    """Serviço do marketplace, com repositório e sessão já injetados."""
+    return MarketplaceServico(MarketplaceRepositorio(sessao))
+
+
+VendedorAtual = Annotated[Usuario, Depends(obter_vendedor_atual)]
+CompradorAtual = Annotated[Usuario, Depends(obter_comprador_atual)]

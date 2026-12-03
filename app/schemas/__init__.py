@@ -9,6 +9,23 @@ camelCase quanto o nome em Python na entrada.
 """
 from app.schemas.analytics import AnalyticsOut, ConcluidasNoDia
 from app.schemas.base import DataHoraUTC, EsquemaDeEntrada, EsquemaDeSaida
+from app.schemas.marketplace import (
+    CampanhaOut,
+    DoacaoCreate,
+    DoacaoOut,
+    LojaAtualizacao,
+    LojaOut,
+    LojaPublicaOut,
+    ParticipacaoOut,
+    PedidoCreate,
+    PedidoOut,
+    PedidoVendedorOut,
+    ProdutoCreate,
+    ProdutoOut,
+    ProdutoUpdate,
+    ResumoLojaOut,
+    StatusPedidoIn,
+)
 from app.schemas.tarefa import ResumoOut, TarefaCreate, TarefaOut, TarefaUpdate
 from app.schemas.usuario import (
     EsqueciSenhaIn,
@@ -17,21 +34,38 @@ from app.schemas.usuario import (
     SessaoOut,
     UsuarioCreate,
     UsuarioLogin,
+    UsuarioAtualizacao,
     UsuarioOut,
 )
 
 __all__ = [
     "AnalyticsOut",
+    "CampanhaOut",
     "ConcluidasNoDia",
     "DataHoraUTC",
+    "DoacaoCreate",
+    "DoacaoOut",
     "EsquemaDeEntrada",
     "EsquemaDeSaida",
+    "LojaAtualizacao",
+    "LojaOut",
+    "LojaPublicaOut",
+    "ParticipacaoOut",
+    "PedidoCreate",
+    "PedidoOut",
+    "PedidoVendedorOut",
+    "ProdutoCreate",
+    "ProdutoOut",
+    "ProdutoUpdate",
+    "ResumoLojaOut",
     "ResumoOut",
     "SessaoOut",
     "TarefaCreate",
     "TarefaOut",
     "TarefaUpdate",
+    "StatusPedidoIn",
     "UsuarioCreate",
+    "UsuarioAtualizacao",
     "UsuarioLogin",
     "UsuarioOut",
 ]

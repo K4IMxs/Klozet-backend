@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.routers import tasks, usuarios
+from app.api.routers import marketplace, usuarios
 from app.core.config import obter_configuracao
 from app.core.exceptions import (
     AcessoNaoAutorizado,
@@ -37,9 +37,9 @@ async def ciclo_de_vida(_app: FastAPI) -> AsyncIterator[None]:
     criar_tabelas()
     yield
 app = FastAPI(
-    title="Todo List API",
-    description="Backend do Todo List - curso Desenvolvedor Full Stack (SENAC).",
-    version="0.12.0",
+    title="Klozet API",
+    description="API do marketplace de brechós Klozet.",
+    version="1.0.0",
     lifespan=ciclo_de_vida,
 )
 app.add_middleware(
@@ -105,10 +105,9 @@ async def tratar_erro_de_validacao(
         content={"detail": erros[0]["mensagem"] if erros else "Dados inválidos.", "erros": erros},
     )
 
-app.include_router(tasks.router)
-
+app.include_router(marketplace.router)
 app.include_router(usuarios.router)
 @app.get("/", tags=["Status"], summary="Verificar se a API está no ar")
 def raiz() -> dict[str, str]:
     """Confirma que a API está no ar e indica onde está a documentação."""
-    return {"mensagem": "Todo List API no ar", "documentacao": "/docs"}
+    return {"mensagem": "Klozet API no ar", "documentacao": "/docs"}
