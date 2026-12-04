@@ -7,6 +7,7 @@ from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 from sqlalchemy.pool import StaticPool
 from app.core.config import obter_configuracao
+from sqlalchemy import text
 
 def _opcoes_do_engine(url: str) -> dict[str, Any]:
     """O SQLAlchemy precisa de opções diferentes para SQLite e PostgreSQL."""
@@ -24,11 +25,18 @@ SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 Base = declarative_base()
 
 def criar_tabelas() -> None:
-    """Cria tabelas, aplica colunas aditivas e registra campanhas iniciais."""
-
-    from app import models  # noqa: F401 (registra os modelos no metadata)
+    """Cria tabelas inexistentes e garante colunas novas em tabelas antigas."""
     Base.metadata.create_all(bind=engine)
-    _atualizar_colunas_de_usuario()
+
+    with engine.begin() as conn:
+        if conn.dialect.name == "postgresql":
+            conn.execute(
+                text(
+                    "ALTER TABLE campanhas "
+                    "ADD COLUMN IF NOT EXISTS coletadas_iniciais INTEGER NOT NULL DEFAULT 0;"
+                )
+            )
+
     _popular_campanhas()
 
 

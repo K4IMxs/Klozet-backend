@@ -38,13 +38,14 @@ class Configuracao:
         )
     @property
     def url_banco(self) -> str:
-        """Utiliza a variavel de ambiante DATABASE_URL, ou explica como criá-la.
-        """
+        """Utiliza a variável de ambiente DATABASE_URL, ou explica como criá-la."""
         if not self.database_url:
             raise ConfiguracaoInvalida(
-                "DATABASE_URL não definida. Copie o arquivo .env.exemple para .env"
+                "DATABASE_URL não definida. Copie o arquivo .env.exemple para .env "
                 "e deixe ativo um dos dois caminhos: SQLite (local) ou PostgreSQL no Render."
             )
+        if self.database_url.startswith("postgres://"):
+            return self.database_url.replace("postgres://", "postgresql://", 1)
         return self.database_url
     def segredo_jwt(self) -> str:
         """Devolve a variável de ambiente JWT_SECRET, ou explica como criá-la."""
