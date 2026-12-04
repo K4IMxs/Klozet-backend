@@ -25,7 +25,7 @@ SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 Base = declarative_base()
 
 def criar_tabelas() -> None:
-    """Cria tabelas inexistentes e garante colunas novas em tabelas antigas."""
+    """Cria tabelas inexistentes e ajusta colunas antigas na tabela campanhas."""
     Base.metadata.create_all(bind=engine)
 
     with engine.begin() as conn:
@@ -36,9 +36,30 @@ def criar_tabelas() -> None:
                     "ADD COLUMN IF NOT EXISTS coletadas_iniciais INTEGER NOT NULL DEFAULT 0;"
                 )
             )
-
-    _popular_campanhas()
-
+            conn.execute(
+                text(
+                    """
+                    DO $$
+                    BEGIN
+                        IF EXISTS (
+                            SELECT 1
+                            FROM information_schema.columns
+                            WHERE table_name = 'campanhas'
+                              AND column_name = 'inicio_em'
+                        )
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM information_schema.columns
+                            WHERE table_name = 'campanhas'
+                              AND column_name = 'inicio'
+                        ) THEN
+                            ALTER TABLE campanhas RENAME COLUMN inicio_em TO inicio;
+                        END IF;
+                    END
+                    $$;
+                    """
+                )
+           )
 
 def _atualizar_colunas_de_usuario() -> None:
     """Atualiza instalações existentes sem remover nem recriar dados."""
