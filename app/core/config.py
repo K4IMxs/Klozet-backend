@@ -6,7 +6,7 @@ from functools import lru_cache
 from dotenv import load_dotenv
 load_dotenv()
 _ORIGENS_PADRAO ="http://localhost:5173,http://127.0.0.1:5173"
-_REMETENTE_PADRAO = "ToDo List <ryancrafto48@gmail.com>"
+_REMETENTE_PADRAO = "ToDo List <onboarding@resend.dev>"
 class ConfiguracaoInvalida(RuntimeError):
     """Falta (ou está errada) uma variável de ambiente obrigatória."""
 @dataclass(frozen=True)

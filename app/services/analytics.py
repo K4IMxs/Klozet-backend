@@ -60,10 +60,15 @@ class AnalyticsServico:
                 "status": [t.status.value for t in tarefas],
                 "prioridade": [t.prioridade for t in tarefas],
                 "concluido_em": [t.concluido_em for t in tarefas],
+                "criado_em": [t.criado_em for t in tarefas],
+                "prazo": [t.prazo for t in tarefas],
             }
         )
         tabela["concluido_em"] = pd.to_datetime(
             tabela["concluido_em"], utc=True
+        ).dt.tz_convert(fuso_do_servidor)
+        tabela["criado_em"] = pd.to_datetime(
+            tabela["criado_em"], utc=True
         ).dt.tz_convert(fuso_do_servidor)
         # Só o DIA da conclusão (sem hora), para agrupar por dia.
         tabela["dia_conclusao"] = tabela["concluido_em"].dt.date

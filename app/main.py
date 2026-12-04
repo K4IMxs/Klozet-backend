@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.routers import marketplace, usuarios
+from app.api.routers import marketplace, tasks, usuarios
 from app.core.config import obter_configuracao
 from app.core.exceptions import (
     AcessoNaoAutorizado,
@@ -106,6 +106,7 @@ async def tratar_erro_de_validacao(
     )
 
 app.include_router(marketplace.router)
+app.include_router(tasks.router)
 app.include_router(usuarios.router)
 @app.get("/", tags=["Status"], summary="Verificar se a API está no ar")
 def raiz() -> dict[str, str]:
